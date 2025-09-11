@@ -815,13 +815,20 @@ def get_env_dir(opt, args):
 
 
 def is_installed(name):
+    """TODO: Implement this function"""
     try:
-        devnull = open(os.devnull)
-        subprocess.Popen([name], stdout=devnull, stderr=devnull)
-    except OSError as e:
-        if e.errno == os.errno.ENOENT:
-            return False
-    return True
+        # Use npm list to check if package is installed
+        # npm list returns 0 if package is found, non-zero if not found
+        proc = subprocess.Popen(
+            ['npm', 'list', name],
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE
+        )
+        proc.communicate()
+        return proc.returncode == 0
+    except (OSError, subprocess.CalledProcessError):
+        # If npm command fails or is not found, assume package is not installed
+        return False
 
 
 def main():
