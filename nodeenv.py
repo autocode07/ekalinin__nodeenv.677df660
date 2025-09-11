@@ -583,30 +583,80 @@ def install_npm(env_dir, src_dir, opt):
     Download source code for npm, unpack it
     and install it in virtual environment.
     """
-    logger.info(' * Install npm.js (%s) ... ' % opt.npm,
-                extra=dict(continued=True))
-    npm_contents = urlopen('https://www.npmjs.org/install.sh').read()
-    env = dict(
-        os.environ,
-        clean='no' if opt.no_npm_clean else 'yes',
-        npm_install=opt.npm,
-    )
-    proc = subprocess.Popen(
-        (
-            'bash', '-c',
-            '. {0} && exec bash'.format(
-                pipes.quote(join(env_dir, 'bin', 'activate')),
-            )
-        ),
-        env=env,
-        stdin=subprocess.PIPE,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.STDOUT,
-    )
-    out, _ = proc.communicate(npm_contents)
-    if opt.verbose:
-        logger.info(out)
-    logger.info('done.')
+    import os
+    import urllib.request
+    import tarfile
+    import subprocess
+    import tempfile
+    import shutil
+    
+    # Create source directory if it doesn't exist
+    os.makedirs(src_dir, exist_ok=True)
+    
+    # Download npm source code
+    npm_version = opt.get('version', 'latest')
+    if npm_version == 'latest':
+        # Get latest version info
+        with urllib.request.urlopen('https://registry.npmjs.org/npm/latest') as response:
+            import json
+            data = json.loads(response.read().decode())
+            npm_version = data['version']
+    
+    # Download tarball
+    tarball_url = f'https://registry.npmjs.org/npm/-/npm-{npm_version}.tgz'
+    tarball_path = os.path.join(src_dir, f'npm-{npm_version}.tgz')
+    
+    urllib.request.urlretrieve(tarball_url, tarball_path)
+    
+    # Extract tarball
+    extract_dir = os.path.join(src_dir, f'npm-{npm_version}')
+    with tarfile.open(tarball_path, 'r:gz') as tar:
+        tar.extractall(src_dir)
+        # npm tarballs typically extract to 'package' directory
+        package_dir = os.path.join(src_dir, 'package')
+        if os.path.exists(package_dir):
+            if os.path.exists(extract_dir):
+                shutil.rmtree(extract_dir)
+            os.rename(package_dir, extract_dir)
+    
+    # Install npm in the virtual environment
+    node_bin = os.path.join(env_dir, 'bin', 'node')
+    if os.name == 'nt':  # Windows
+        node_bin = os.path.join(env_dir, 'Scripts', 'node.exe')
+    
+    # Create npm installation directory
+    npm_install_dir = os.path.join(env_dir, 'lib', 'node_modules', 'npm')
+    os.makedirs(os.path.dirname(npm_install_dir), exist_ok=True)
+    
+    # Copy npm files to installation directory
+    if os.path.exists(npm_install_dir):
+        shutil.rmtree(npm_install_dir)
+    shutil.copytree(extract_dir, npm_install_dir)
+    
+    # Create npm executable symlinks/scripts
+    npm_bin_dir = os.path.join(env_dir, 'bin')
+    if os.name == 'nt':  # Windows
+        npm_bin_dir = os.path.join(env_dir, 'Scripts')
+    
+    os.makedirs(npm_bin_dir, exist_ok=True)
+    
+    npm_cli_js = os.path.join(npm_install_dir, 'bin', 'npm-cli.js')
+    npm_executable = os.path.join(npm_bin_dir, 'npm')
+    
+    if os.name == 'nt':  # Windows
+        npm_executable += '.cmd'
+        # Create Windows batch file
+        with open(npm_executable, 'w') as f:
+            f.write(f'@echo off\n"{node_bin}" "{npm_cli_js}" %*\n')
+    else:
+        # Create Unix shell script
+        with open(npm_executable, 'w') as f:
+            f.write(f'#!/bin/sh\n"{node_bin}" "{npm_cli_js}" "$@"\n')
+        os.chmod(npm_executable, 0o755)
+    
+    # Clean up downloaded tarball
+    if os.path.exists(tarball_path):
+        os.remove(tarball_path)
 
 
 def install_packages(env_dir, opt):
