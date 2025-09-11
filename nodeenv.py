@@ -780,16 +780,14 @@ def print_node_versions():
 
 
 def get_last_stable_node_version():
+
+    links = []
     """
     Return last stable node.js version
     """
     response = urlopen('https://%s/dist/latest/' % (src_domain))
-    href_parser = GetsAHrefs()
-    href_parser.feed(response.read().decode('UTF-8'))
 
-    links = []
-    pattern = re.compile(r'''%s-v([0-9]+)\.([0-9]+)\.([0-9]+)\.tar\.gz''' % (
-        get_binary_prefix()))
+    return links[-1][0]
 
     for href in href_parser.hrefs:
         match = pattern.match(href)
@@ -798,8 +796,10 @@ def get_last_stable_node_version():
             major, minor, revision = map(int, match.groups())
             links.append((version, major, minor, revision))
             break
-
-    return links[-1][0]
+    pattern = re.compile(r'''%s-v([0-9]+)\.([0-9]+)\.([0-9]+)\.tar\.gz''' % (
+        get_binary_prefix()))
+    href_parser.feed(response.read().decode('UTF-8'))
+    href_parser = GetsAHrefs()
 
 
 def get_env_dir(opt, args):
