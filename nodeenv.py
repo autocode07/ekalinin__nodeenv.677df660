@@ -638,49 +638,39 @@ def install_activate(env_dir, opt):
     """
     Install virtual environment activation script
     """
-    files = {'activate': ACTIVATE_SH, 'shim': SHIM}
-    if opt.node == "system":
-        files["node"] = SHIM
+    logger.info(' * Install activation script ... ', extra=dict(continued=True))
+    
+    # Create bin directory
     bin_dir = join(env_dir, 'bin')
-    mod_dir = join('lib', 'node_modules')
-    prompt = opt.prompt or '(%s)' % os.path.basename(os.path.abspath(env_dir))
-    mode_0755 = (stat.S_IRWXU | stat.S_IXGRP |
-                 stat.S_IRGRP | stat.S_IROTH | stat.S_IXOTH)
-
-    shim_node = join(bin_dir, "node")
-    shim_nodejs = join(bin_dir, "nodejs")
-    if opt.node == "system":
-        env = os.environ.copy()
-        env.update({'PATH': remove_env_bin_from_path(env['PATH'], bin_dir)})
-        for candidate in ("nodejs", "node"):
-            which_node_output, _ = subprocess.Popen(
-                ["which", candidate],
-                stdout=subprocess.PIPE, env=env).communicate()
-            shim_node = clear_output(which_node_output)
-            if shim_node:
-                break
-        assert shim_node, "Did not find nodejs or node system executable"
-
-    for name, content in files.items():
-        file_path = join(bin_dir, name)
-        content = content.replace('__NODE_VIRTUAL_PROMPT__', prompt)
-        content = content.replace('__NODE_VIRTUAL_ENV__',
-                                  os.path.abspath(env_dir))
-        content = content.replace('__SHIM_NODE__', shim_node)
-        content = content.replace('__BIN_NAME__', os.path.basename(bin_dir))
-        content = content.replace('__MOD_NAME__', mod_dir)
-        # if we call in the same environment:
-        #   $ nodeenv -p --prebuilt
-        #   $ nodeenv -p --node=system
-        # we should get `bin/node` not as binary+string.
-        # `bin/activate` should be appended if we inside
-        # existing python's virtual environment
-        need_append = 0 if name in ('node', 'shim') else opt.python_virtualenv
-        writefile(file_path, content, append=need_append)
-        os.chmod(file_path, mode_0755)
-
-    if not os.path.exists(shim_nodejs):
-        os.symlink("node", shim_nodejs)
+    mkdir(bin_dir)
+    
+    # Create lib/node_modules directory
+    lib_dir = join(env_dir, 'lib')
+    mkdir(lib_dir)
+    mkdir(join(lib_dir, 'node_modules'))
+    
+    # Determine prompt
+    if opt.prompt:
+        prompt = '(%s) ' % opt.prompt
+    else:
+        prompt = ''
+    
+    # Replace placeholders in activation script
+    content = ACTIVATE_SH
+    content = content.replace('__NODE_VIRTUAL_ENV__', env_dir)
+    content = content.replace('__BIN_NAME__', 'bin')
+    content = content.replace('__MOD_NAME__', 'lib/node_modules')
+    content = content.replace('__NODE_VIRTUAL_PROMPT__', prompt)
+    
+    # Write activation script
+    activate_path = join(bin_dir, 'activate')
+    writefile(activate_path, content)
+    
+    # Make activation script executable
+    current_mode = os.stat(activate_path).st_mode
+    os.chmod(activate_path, current_mode | stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH)
+    
+    logger.info('done.')
 
 
 def create_environment(env_dir, opt):
