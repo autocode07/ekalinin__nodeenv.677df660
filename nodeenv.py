@@ -144,30 +144,36 @@ def create_logger():
     """
     Create logger for diagnostic
     """
-    # create logger
-    logger = logging.getLogger("nodeenv")
+    class ContinuedFormatter(logging.Formatter):
+        def format(self, record):
+            msg = super(ContinuedFormatter, self).format(record)
+            if hasattr(record, 'continued') and record.continued:
+                return msg
+            return msg
+    
+    class ContinuedStreamHandler(logging.StreamHandler):
+        def emit(self, record):
+            try:
+                msg = self.format(record)
+                stream = self.stream
+                if hasattr(record, 'continued') and record.continued:
+                    stream.write(msg)
+                    stream.flush()
+                else:
+                    stream.write(msg + self.terminator)
+                    stream.flush()
+            except Exception:
+                self.handleError(record)
+    
+    logger = logging.getLogger('nodeenv')
     logger.setLevel(logging.INFO)
-
-    # monkey patch
-    def emit(self, record):
-        msg = self.format(record)
-        fs = "%s" if getattr(record, "continued", False) else "%s\n"
-        self.stream.write(fs % msg)
-        self.flush()
-    logging.StreamHandler.emit = emit
-
-    # create console handler and set level to debug
-    ch = logging.StreamHandler()
-    ch.setLevel(logging.DEBUG)
-
-    # create formatter
-    formatter = logging.Formatter(fmt="%(message)s")
-
-    # add formatter to ch
-    ch.setFormatter(formatter)
-
-    # add ch to logger
-    logger.addHandler(ch)
+    
+    if not logger.handlers:
+        handler = ContinuedStreamHandler(sys.stdout)
+        formatter = ContinuedFormatter()
+        handler.setFormatter(formatter)
+        logger.addHandler(handler)
+    
     return logger
 logger = create_logger()
 
