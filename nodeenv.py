@@ -493,58 +493,38 @@ def copy_node_from_prebuilt(env_dir, src_dir):
 
 
 def build_node_from_src(env_dir, src_dir, node_src_dir, opt):
-    env = {}
-    make_param_names = ['load-average', 'jobs']
-    make_param_values = map(
-        lambda x: getattr(opt, x.replace('-', '_')),
-        make_param_names)
-    make_opts = [
-        '--{0}={1}'.format(name, value)
-        if len(value) > 0 else '--{0}'.format(name)
-        for name, value in zip(make_param_names, make_param_values)
-        if value is not None
-    ]
-
-    if getattr(sys.version_info, 'major', sys.version_info[0]) > 2:
-        # Currently, the node.js build scripts are using python2.*,
-        # therefore we need to temporarily point python exec to the
-        # python 2.* version in this case.
-        try:
-            _, which_python2_output = callit(
-                ['which', 'python2'], opt.verbose, True, node_src_dir, env
-            )
-            python2_path = which_python2_output[0]
-        except (OSError, IndexError):
-            raise OSError(
-                'Python >=3.0 virtualenv detected, but no python2 '
-                'command (required for building node.js) was found'
-            )
-        logger.debug(' * Temporarily pointing python to %s', python2_path)
-        node_tmpbin_dir = join(src_dir, 'tmpbin')
-        node_tmpbin_link = join(node_tmpbin_dir, 'python')
-        mkdir(node_tmpbin_dir)
-        if not os.path.exists(node_tmpbin_link):
-            callit(['ln', '-s', python2_path, node_tmpbin_link])
-        env['PATH'] = '{}:{}'.format(node_tmpbin_dir,
-                                     os.environ.get('PATH', ''))
-
-    conf_cmd = []
-    conf_cmd.append('./configure')
-    conf_cmd.append('--prefix=%s' % pipes.quote(env_dir))
+    """
+    Build node.js from source code
+    """
+    logger.info('.', extra=dict(continued=True))
+    
+    # Configure options
+    configure_cmd = ['./configure', '--prefix=' + env_dir]
+    
     if opt.without_ssl:
-        conf_cmd.append('--without-ssl')
+        configure_cmd.append('--without-ssl')
+    
     if opt.debug:
-        conf_cmd.append('--debug')
+        configure_cmd.append('--debug')
+    
     if opt.profile:
-        conf_cmd.append('--profile')
-
-    make_cmd = opt.make_path
-
-    callit(conf_cmd, opt.verbose, True, node_src_dir, env)
+        configure_cmd.append('--with-profiling')
+    
+    # Run configure
+    callit(configure_cmd, opt.verbose, cwd=node_src_dir)
     logger.info('.', extra=dict(continued=True))
-    callit([make_cmd] + make_opts, opt.verbose, True, node_src_dir, env)
+    
+    # Build with make
+    make_cmd = [opt.make_path, '-j', opt.jobs]
+    if hasattr(opt, 'load_average') and opt.load_average:
+        make_cmd.extend(['-l', opt.load_average])
+    
+    callit(make_cmd, opt.verbose, cwd=node_src_dir)
     logger.info('.', extra=dict(continued=True))
-    callit([make_cmd + ' install'], opt.verbose, True, node_src_dir, env)
+    
+    # Install
+    callit([opt.make_path, 'install'], opt.verbose, cwd=node_src_dir)
+    logger.info('.', extra=dict(continued=True))
 
 
 def get_binary_prefix():
