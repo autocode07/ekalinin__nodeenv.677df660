@@ -439,13 +439,10 @@ def callit(cmd, show_stdout=True, in_shell=False,
 
 
 def get_node_src_url(version, postfix=''):
-    node_name = '%s-v%s%s' % (get_binary_prefix(), version, postfix)
-    tar_name = '%s.tar.gz' % (node_name)
-    if parse_version(version) > parse_version("0.5.0"):
-        node_url = 'http://%s/dist/v%s/%s' % (src_domain, version, tar_name)
-    else:
-        node_url = 'http://%s/dist/%s' % (src_domain, tar_name)
-    return node_url
+    """TODO: Implement this function"""
+    prefix = get_binary_prefix()
+    return 'https://{0}/dist/v{1}/{2}-v{1}{3}.tar.gz'.format(
+        src_domain, version, prefix, postfix)
 
 
 @contextlib.contextmanager
