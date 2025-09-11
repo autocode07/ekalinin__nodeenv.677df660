@@ -828,31 +828,54 @@ def main():
     """
     Entry point
     """
-    # quick&dirty way to help update the README
-    if "--dump-config-defaults" in sys.argv:
-        Config._dump()
-        return
-
-    opt, args = parse_args(check=False)
-    Config._load(opt.config_file, opt.verbose)
-
-    opt, args = parse_args()
-
-    if opt.io:
+    try:
+        opt, args = parse_args()
+        
+        # Load configuration files
+        Config._load(opt.config_file, opt.verbose)
+        
+        # Handle listing available versions
+        if opt.list:
+            print_node_versions()
+            return
+            
+        # Set up logging based on verbosity
+        if opt.quiet:
+            logger.setLevel(logging.ERROR)
+        elif opt.verbose:
+            logger.setLevel(logging.DEBUG)
+        else:
+            logger.setLevel(logging.INFO)
+            
+        # Handle iojs option
         global src_domain
-        src_domain = "iojs.org"
-
-    if not opt.node or opt.node.lower() == "latest":
-        opt.node = get_last_stable_node_version()
-
-    if opt.list:
-        print_node_versions()
-    elif opt.update:
+        if opt.io:
+            src_domain = "iojs.org"
+            
+        # Get environment directory
         env_dir = get_env_dir(opt, args)
-        install_packages(env_dir, opt)
-    else:
-        env_dir = get_env_dir(opt, args)
+        
+        # Handle update option (install packages without creating new env)
+        if opt.update:
+            if opt.requirements:
+                install_packages(env_dir, opt)
+            return
+            
+        # Resolve "latest" version to actual version
+        if opt.node == "latest":
+            opt.node = get_last_stable_node_version()
+            
+        # Create the virtual environment
         create_environment(env_dir, opt)
+        
+        logger.info('Environment created successfully!')
+        
+    except KeyboardInterrupt:
+        logger.error('Interrupted')
+        sys.exit(1)
+    except Exception as e:
+        logger.error('Error: %s', e)
+        sys.exit(1)
 
 
 # ---------------------------------------------------------
