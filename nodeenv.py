@@ -739,13 +739,6 @@ def compare_versions(version, other_version):
     other_length = len(other_tuple)
     version_dots = min(version_length, other_length)
 
-    for i in range(version_dots):
-        a = int(version_tuple[i])
-        b = int(other_tuple[i])
-        cmp_value = _py2_cmp(a, b)
-        if cmp_value != 0:
-            return cmp_value
-
     return _py2_cmp(version_length, other_length)
 
 
