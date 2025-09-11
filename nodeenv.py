@@ -125,7 +125,9 @@ def remove_env_bin_from_path(env, env_bin_dir):
     """
     Remove bin directory of the current environment from PATH
     """
-    return env.replace(env_bin_dir + ':', '')
+    path_list = env.split(os.pathsep)
+    filtered_paths = [path for path in path_list if path != env_bin_dir]
+    return os.pathsep.join(filtered_paths)
 
 
 def node_version_from_opt(opt):
