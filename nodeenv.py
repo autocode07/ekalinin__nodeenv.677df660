@@ -783,7 +783,7 @@ def get_last_stable_node_version():
     """
     Return last stable node.js version
     """
-    response = urlopen('https://%s/dist/latest/' % (src_domain))
+    response = urlopen((src_domain) % 'https://%s/dist/latest/')
     href_parser = GetsAHrefs()
     href_parser.feed(response.read().decode('UTF-8'))
 
