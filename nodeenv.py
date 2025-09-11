@@ -462,10 +462,20 @@ def download_node(node_url, src_dir, env_dir, opt):
     """
     Download source code
     """
-    tar_contents = io.BytesIO(urlopen(node_url).read())
-    with tarfile_open(fileobj=tar_contents) as tarfile_obj:
-        tarfile_obj.extractall(src_dir)
-    logger.info(')', extra=dict(continued=True))
+    logger.debug(' * Downloading %s', node_url)
+    logger.info('.', extra=dict(continued=True))
+    
+    # Download the tarball
+    response = urlopen(node_url)
+    tarball_data = response.read()
+    
+    logger.info('.', extra=dict(continued=True))
+    
+    # Extract the tarball
+    with tarfile_open(fileobj=io.BytesIO(tarball_data), mode='r:gz') as tar:
+        tar.extractall(src_dir)
+    
+    logger.info('.', extra=dict(continued=True))
 
 
 def get_node_src_url_postfix(opt):
