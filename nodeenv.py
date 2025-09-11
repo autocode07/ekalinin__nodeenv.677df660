@@ -66,36 +66,44 @@ class Config(object):
     prebuilt = False
 
     @classmethod
+    @classmethod
     def _load(cls, configfiles, verbose=False):
         """
         Load configuration from the given files in reverse order,
         if they exist and have a [nodeenv] section.
         """
+        if not configfiles:
+            return
+    
+        parser = ConfigParser()
+    
+        # Process files in reverse order so later files override earlier ones
         for configfile in reversed(configfiles):
             configfile = os.path.expanduser(configfile)
+        
             if not os.path.exists(configfile):
                 continue
-
-            ini_file = ConfigParser()
-            ini_file.read(configfile)
-            section = "nodeenv"
-            if not ini_file.has_section(section):
-                continue
-
-            for attr, val in iteritems(vars(cls)):
-                if attr.startswith('_') or not \
-                   ini_file.has_option(section, attr):
-                    continue
-
-                if isinstance(val, bool):
-                    val = ini_file.getboolean(section, attr)
-                else:
-                    val = ini_file.get(section, attr)
-
+            
+            if verbose:
+                print("Loading config from: %s" % configfile)
+        
+            try:
+                parser.read(configfile)
+            
+                if parser.has_section('nodeenv'):
+                    # Update class attributes with values from config file
+                    for option in parser.options('nodeenv'):
+                        if hasattr(cls, option):
+                            value = parser.get('nodeenv', option)
+                            # Convert string 'True'/'False' to boolean for boolean attributes
+                            if hasattr(cls, option) and isinstance(getattr(cls, option), bool):
+                                value = value.lower() in ('true', 'yes', '1', 'on')
+                            setattr(cls, option, value)
+                            if verbose:
+                                print("  %s = %s" % (option, value))
+            except Exception as e:
                 if verbose:
-                    print('CONFIG {0}: {1} = {2}'.format(
-                        os.path.basename(configfile), attr, val))
-                setattr(cls, attr, val)
+                    print("Error reading config file %s: %s" % (configfile, e))
 
     @classmethod
     def _dump(cls):
