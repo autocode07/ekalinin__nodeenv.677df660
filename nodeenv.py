@@ -327,16 +327,13 @@ def parse_args(check=True):
     return options, args
 
 
+import os
+
 def mkdir(path):
     """
     Create directory
     """
-    if not os.path.exists(path):
-        logger.debug(' * Creating: %s ... ', path, extra=dict(continued=True))
-        os.makedirs(path)
-        logger.debug('done.')
-    else:
-        logger.debug(' * Directory %s already exists', path)
+    os.makedirs(path, exist_ok=True)
 
 
 def writefile(dest, content, overwrite=True, append=False):
