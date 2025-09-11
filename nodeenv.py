@@ -610,15 +610,10 @@ def install_npm(env_dir, src_dir, opt):
 
 
 def install_packages(env_dir, opt):
-    """
-    Install node.js packages via npm
-    """
-    logger.info(' * Install node.js packages ... ',
-                extra=dict(continued=True))
-    packages = [package.strip() for package in
-                open(opt.requirements).readlines()]
-    activate_path = join(env_dir, 'bin', 'activate')
     real_npm_ver = opt.npm if opt.npm.count(".") == 2 else opt.npm + ".0"
+    activate_path = join(env_dir, 'bin', 'activate')
+
+    logger.info('done.')
     if opt.npm == "latest" or real_npm_ver >= "1.0.0":
         cmd = '. ' + pipes.quote(activate_path) + \
               ' && npm install -g %(pack)s'
@@ -626,12 +621,17 @@ def install_packages(env_dir, opt):
         cmd = '. ' + pipes.quote(activate_path) + \
               ' && npm install %(pack)s' + \
               ' && npm activate %(pack)s'
+    """
+    Install node.js packages via npm
+    """
 
     for package in packages:
         callit(cmd=[
             cmd % {"pack": package}], show_stdout=opt.verbose, in_shell=True)
-
-    logger.info('done.')
+    logger.info(' * Install node.js packages ... ',
+                extra=dict(continued=True))
+    packages = [package.strip() for package in
+                open(opt.requirements).readlines()]
 
 
 def install_activate(env_dir, opt):
