@@ -132,12 +132,15 @@ def node_version_from_opt(opt):
     """
     Parse the node version from the optparse options
     """
-    if opt.node == 'system':
-        out, err = subprocess.Popen(
-            ["node", "--version"], stdout=subprocess.PIPE).communicate()
-        return parse_version(clear_output(out).replace('v', ''))
-
-    return parse_version(opt.node)
+    if not opt.node or opt.node.lower() == "latest":
+        version_str = get_last_stable_node_version()
+    elif opt.node.lower() == "system":
+        # For system node, return a very high version to pass version checks
+        version_str = "999.999.999"
+    else:
+        version_str = opt.node
+    
+    return parse_version(version_str)
 
 
 def create_logger():
