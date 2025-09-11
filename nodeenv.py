@@ -150,10 +150,19 @@ def create_logger():
 
     # monkey patch
     def emit(self, record):
-        msg = self.format(record)
-        fs = "%s" if getattr(record, "continued", False) else "%s\n"
-        self.stream.write(fs % msg)
-        self.flush()
+        """TODO: Implement this function"""
+        try:
+            msg = self.format(record)
+            stream = self.stream
+        
+            # Check if this is a continued message (no newline)
+            if hasattr(record, 'continued') and record.continued:
+                stream.write(msg)
+            else:
+                stream.write(msg + '\n')
+            
+        except Exception:
+            self.handleError(record)
     logging.StreamHandler.emit = emit
 
     # create console handler and set level to debug
