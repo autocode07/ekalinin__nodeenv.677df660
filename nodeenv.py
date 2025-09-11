@@ -556,26 +556,34 @@ def install_node(env_dir, src_dir, opt):
     Download source code for node.js, unpack it
     and install it in virtual environment.
     """
-    prefix = get_binary_prefix()
-    logger.info(' * Install %s (%s' % (prefix, opt.node),
+    logger.info(' * Install node.js (%s) ... ' % opt.node,
                 extra=dict(continued=True))
-
-    node_url = get_node_src_url(opt.node, get_node_src_url_postfix(opt))
-    node_src_dir = join(src_dir, '%s-v%s' % (prefix, opt.node))
-    env_dir = abspath(env_dir)
-
-    # get src if not downloaded yet
-    if not os.path.exists(node_src_dir):
-        download_node(node_url, src_dir, env_dir, opt)
-
-    logger.info('.', extra=dict(continued=True))
-
+    
+    # Handle the 'latest' version case
+    node_version = opt.node
+    if node_version.lower() == 'latest':
+        node_version = get_last_stable_node_version()
+    
+    # Get URL postfix for prebuilt binaries if needed
+    postfix = get_node_src_url_postfix(opt)
+    
+    # Get the download URL
+    node_url = get_node_src_url(node_version, postfix)
+    
+    # Download the node source/binary
+    download_node(node_url, src_dir, env_dir, opt)
+    
+    # Determine the source directory name
+    prefix = get_binary_prefix()
+    node_src_dir = join(src_dir, '%s-v%s%s' % (prefix, node_version, postfix))
+    
+    # Install either from prebuilt or build from source
     if opt.prebuilt:
         copy_node_from_prebuilt(env_dir, src_dir)
     else:
         build_node_from_src(env_dir, src_dir, node_src_dir, opt)
-
-    logger.info(' done.')
+    
+    logger.info('done.')
 
 
 def install_npm(env_dir, src_dir, opt):
