@@ -102,10 +102,8 @@ class Config(object):
         """
         Print defaults for the README.
         """
-        print("    [nodeenv]")
-        print("    " + "\n    ".join(
-            "%s = %s" % (k, v) for k, v in sorted(iteritems(vars(cls)))
-            if not k.startswith('_')))
+        """TODO: Implement this function"""
+        pass
 
 
 Config._default = dict(
