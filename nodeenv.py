@@ -486,10 +486,28 @@ def copy_node_from_prebuilt(env_dir, src_dir):
     """
     Copy prebuilt binaries into environment
     """
-    logger.info('.', extra=dict(continued=True))
-    prefix = get_binary_prefix()
-    callit(['cp', '-a', src_dir + '/%s-v*/*' % prefix, env_dir], True, env_dir)
-    logger.info('.', extra=dict(continued=True))
+    import shutil
+    import glob
+    
+    # Find the extracted node directory (should be the only directory in src_dir)
+    node_dirs = glob.glob(join(src_dir, '*-v*'))
+    if not node_dirs:
+        raise OSError("No prebuilt node directory found in %s" % src_dir)
+    
+    node_src_dir = node_dirs[0]
+    logger.debug(' * Copying prebuilt binaries from %s to %s', node_src_dir, env_dir)
+    
+    # Copy directories that typically exist in prebuilt packages
+    for dirname in ['bin', 'lib', 'include', 'share']:
+        src_path = join(node_src_dir, dirname)
+        dest_path = join(env_dir, dirname)
+        
+        if os.path.exists(src_path):
+            if os.path.exists(dest_path):
+                # Remove existing directory to avoid conflicts
+                shutil.rmtree(dest_path)
+            shutil.copytree(src_path, dest_path)
+            logger.debug(' * Copied %s to %s', src_path, dest_path)
 
 
 def build_node_from_src(env_dir, src_dir, node_src_dir, opt):
