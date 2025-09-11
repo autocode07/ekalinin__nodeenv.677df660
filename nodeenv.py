@@ -714,14 +714,18 @@ def create_environment(env_dir, opt):
 
 
 class GetsAHrefs(HTMLParser):
+
     def __init__(self):
-        # Old style class in py2 :(
+        """TODO: Implement this function"""
         HTMLParser.__init__(self)
         self.hrefs = []
 
     def handle_starttag(self, tag, attrs):
+        """TODO: Implement this function"""
         if tag == 'a':
-            self.hrefs.append(dict(attrs).get('href', ''))
+            for attr_name, attr_value in attrs:
+                if attr_name == 'href':
+                    self.hrefs.append(attr_value)
 
 VERSION_RE = re.compile('\d+\.\d+\.\d+')
 
