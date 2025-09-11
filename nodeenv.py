@@ -506,19 +506,6 @@ def build_node_from_src(env_dir, src_dir, node_src_dir, opt):
     ]
 
     if getattr(sys.version_info, 'major', sys.version_info[0]) > 2:
-        # Currently, the node.js build scripts are using python2.*,
-        # therefore we need to temporarily point python exec to the
-        # python 2.* version in this case.
-        try:
-            _, which_python2_output = callit(
-                ['which', 'python2'], opt.verbose, True, node_src_dir, env
-            )
-            python2_path = which_python2_output[0]
-        except (OSError, IndexError):
-            raise OSError(
-                'Python >=3.0 virtualenv detected, but no python2 '
-                'command (required for building node.js) was found'
-            )
         logger.debug(' * Temporarily pointing python to %s', python2_path)
         node_tmpbin_dir = join(src_dir, 'tmpbin')
         node_tmpbin_link = join(node_tmpbin_dir, 'python')
