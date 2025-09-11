@@ -804,10 +804,6 @@ def get_last_stable_node_version():
 
 def get_env_dir(opt, args):
     if opt.python_virtualenv:
-        if hasattr(sys, 'real_prefix'):
-            return sys.prefix
-        elif hasattr(sys, 'base_prefix') and sys.base_prefix != sys.prefix:
-            return sys.prefix
         logger.error('No python virtualenv is available')
         sys.exit(2)
     else:
