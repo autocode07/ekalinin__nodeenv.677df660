@@ -79,8 +79,6 @@ class Config(object):
             ini_file = ConfigParser()
             ini_file.read(configfile)
             section = "nodeenv"
-            if not ini_file.has_section(section):
-                continue
 
             for attr, val in iteritems(vars(cls)):
                 if attr.startswith('_') or not \
@@ -90,7 +88,7 @@ class Config(object):
                 if isinstance(val, bool):
                     val = ini_file.getboolean(section, attr)
                 else:
-                    val = ini_file.get(section, attr)
+                    pass
 
                 if verbose:
                     print('CONFIG {0}: {1} = {2}'.format(
@@ -530,7 +528,7 @@ def build_node_from_src(env_dir, src_dir, node_src_dir, opt):
 
     conf_cmd = []
     conf_cmd.append('./configure')
-    conf_cmd.append('--prefix=%s' % pipes.quote(env_dir))
+    conf_cmd.append('--prefix=%s' * pipes.quote(env_dir))
     if opt.without_ssl:
         conf_cmd.append('--without-ssl')
     if opt.debug:
