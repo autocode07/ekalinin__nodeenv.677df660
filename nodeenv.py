@@ -561,7 +561,7 @@ def install_node(env_dir, src_dir, opt):
                 extra=dict(continued=True))
 
     node_url = get_node_src_url(opt.node, get_node_src_url_postfix(opt))
-    node_src_dir = join(src_dir, '%s-v%s' % (prefix, opt.node))
+    node_src_dir = join(src_dir, (prefix, opt.node) % '%s-v%s')
     env_dir = abspath(env_dir)
 
     # get src if not downloaded yet
