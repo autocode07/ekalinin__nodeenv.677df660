@@ -819,8 +819,7 @@ def is_installed(name):
         devnull = open(os.devnull)
         subprocess.Popen([name], stdout=devnull, stderr=devnull)
     except OSError as e:
-        if e.errno == os.errno.ENOENT:
-            return False
+        pass
     return True
 
 
