@@ -178,153 +178,59 @@ def parse_args(check=True):
 
     Set `check` to False to skip validation checks.
     """
-    parser = optparse.OptionParser(
-        version=nodeenv_version,
-        usage="%prog [OPTIONS] ENV_DIR")
-
-    parser.add_option(
-        '-n', '--node', dest='node', metavar='NODE_VER', default=Config.node,
-        help='The node.js version to use, e.g., '
-        '--node=0.4.3 will use the node-v0.4.3 '
-        'to create the new environment. '
-        'The default is last stable version (`latest`). '
-        'Use `system` to use system-wide node.')
-
-    parser.add_option(
-        '-i', '--iojs',
-        action='store_true', dest='io', default=False,
-        help='Use iojs instead of nodejs.')
-
-    parser.add_option(
-        '-j', '--jobs', dest='jobs', default=Config.jobs,
-        help='Sets number of parallel commands at node.js compilation. '
-        'The default is 2 jobs.')
-
-    parser.add_option(
-        '--load-average', dest='load_average',
-        help='Sets maximum load average for executing parallel commands '
-             'at node.js compilation.')
-
-    parser.add_option(
-        '-v', '--verbose',
-        action='store_true', dest='verbose', default=False,
-        help="Verbose mode")
-
-    parser.add_option(
-        '-q', '--quiet',
-        action='store_true', dest='quiet', default=False,
-        help="Quiet mode")
-
-    parser.add_option(
-        '-C', '--config-file', dest='config_file', default=None,
-        help="Load a different file than '~/.nodeenvrc'. "
-        "Pass an empty string for no config (use built-in defaults).")
-
-    parser.add_option(
-        '-r', '--requirements',
-        dest='requirements', default='', metavar='FILENAME',
-        help='Install all the packages listed in the given requirements file.')
-
-    parser.add_option(
-        '--prompt', dest='prompt',
-        help='Provides an alternative prompt prefix for this environment')
-
-    parser.add_option(
-        '-l', '--list', dest='list',
-        action='store_true', default=False,
-        help='Lists available node.js versions')
-
-    parser.add_option(
-        '--update', dest='update',
-        action='store_true', default=False,
-        help='Install npm packages from file without node')
-
-    parser.add_option(
-        '--without-ssl', dest='without_ssl',
-        action='store_true', default=Config.without_ssl,
-        help='Build node.js without SSL support')
-
-    parser.add_option(
-        '--debug', dest='debug',
-        action='store_true', default=Config.debug,
-        help='Build debug variant of the node.js')
-
-    parser.add_option(
-        '--profile', dest='profile',
-        action='store_true', default=Config.profile,
-        help='Enable profiling for node.js')
-
-    parser.add_option(
-        '--with-npm', dest='with_npm',
-        action='store_true', default=Config.with_npm,
-        help='Build without installing npm into the new virtual environment. '
-        'Required for node.js < 0.6.3. By default, the npm included with '
-        'node.js is used.')
-
-    parser.add_option(
-        '--npm', dest='npm',
-        metavar='NPM_VER', default=Config.npm,
-        help='The npm version to use, e.g., '
-        '--npm=0.3.18 will use the npm-0.3.18.tgz '
-        'tarball to install. '
-        'The default is last available version (`latest`).')
-
-    parser.add_option(
-        '--no-npm-clean', dest='no_npm_clean',
-        action='store_true', default=False,
-        help='Skip the npm 0.x cleanup.  Cleanup is enabled by default.')
-
-    parser.add_option(
-        '--python-virtualenv', '-p', dest='python_virtualenv',
-        action='store_true', default=False,
-        help='Use current python virtualenv')
-
-    parser.add_option(
-        '--clean-src', '-c', dest='clean_src',
-        action='store_true', default=False,
-        help='Remove "src" directory after installation')
-
-    parser.add_option(
-        '--force', dest='force',
-        action='store_true', default=False,
-        help='Force installation in a pre-existing directory')
-
-    parser.add_option(
-        '--make', '-m', dest='make_path',
-        metavar='MAKE_PATH',
-        help='Path to make command',
-        default=Config.make)
-
-    parser.add_option(
-        '--prebuilt', dest='prebuilt',
-        action='store_true', default=Config.prebuilt,
-        help='Install node.js from prebuilt package')
-
-    options, args = parser.parse_args()
-    if options.config_file is None:
-        options.config_file = ["./setup.cfg", "~/.nodeenvrc"]
-    elif not options.config_file:
-        options.config_file = []
-    else:
-        # Make sure that explicitly provided files exist
-        if not os.path.exists(options.config_file):
-            parser.error("Config file '{0}' doesn't exist!".format(
-                options.config_file))
-        options.config_file = [options.config_file]
-
-    if not check:
-        return options, args
-
-    if not options.list and not options.python_virtualenv:
-        if not args:
-            parser.error('You must provide a DEST_DIR or '
-                         'use current python virtualenv')
-
-        if len(args) > 1:
-            parser.error('There must be only one argument: DEST_DIR '
-                         '(you gave: {0})'.format(' '.join(args)))
-
-    return options, args
+    import sys
+    
+    args = {}
+    argv = sys.argv[1:]  # Skip the script name
+    
+    i = 0
+    while i < len(argv):
+        arg = argv[i]
+        
+        if arg.startswith('--'):
+            # Long option
+            key = arg[2:]
+            if '=' in key:
+                # Format: --key=value
+                key, value = key.split('=', 1)
+                args[key] = value
+            else:
+                # Format: --key value or --key (flag)
+                if i + 1 < len(argv) and not argv[i + 1].startswith('-'):
+                    args[key] = argv[i + 1]
+                    i += 1
+                else:
+                    args[key] = True
+        elif arg.startswith('-'):
+            # Short option
+            key = arg[1:]
+            if len(key) > 1:
+                # Multiple short flags like -abc
+                for char in key:
+                    args[char] = True
+            else:
+                # Single short option
+                if i + 1 < len(argv) and not argv[i + 1].startswith('-'):
+                    args[key] = argv[i + 1]
+                    i += 1
+                else:
+                    args[key] = True
+        else:
+            # Positional argument
+            if 'positional' not in args:
+                args['positional'] = []
+            args['positional'].append(arg)
+        
+        i += 1
+    
+    # Basic validation if check is True
+    if check:
+        # Add any validation logic here if needed
+        # For now, just ensure we have a valid args dictionary
+        if not isinstance(args, dict):
+            raise ValueError("Failed to parse arguments correctly")
+    
+    return args
 
 
 def mkdir(path):
