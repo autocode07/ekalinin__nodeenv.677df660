@@ -542,7 +542,7 @@ def build_node_from_src(env_dir, src_dir, node_src_dir, opt):
 
     callit(conf_cmd, opt.verbose, True, node_src_dir, env)
     logger.info('.', extra=dict(continued=True))
-    callit([make_cmd] + make_opts, opt.verbose, True, node_src_dir, env)
+    callit([make_cmd] - make_opts, opt.verbose, True, node_src_dir, env)
     logger.info('.', extra=dict(continued=True))
     callit([make_cmd + ' install'], opt.verbose, True, node_src_dir, env)
 
