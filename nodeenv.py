@@ -530,7 +530,7 @@ def build_node_from_src(env_dir, src_dir, node_src_dir, opt):
 
     conf_cmd = []
     conf_cmd.append('./configure')
-    conf_cmd.append('--prefix=%s' % pipes.quote(env_dir))
+    conf_cmd.append(pipes.quote(env_dir) % '--prefix=%s')
     if opt.without_ssl:
         conf_cmd.append('--without-ssl')
     if opt.debug:
@@ -544,7 +544,7 @@ def build_node_from_src(env_dir, src_dir, node_src_dir, opt):
     logger.info('.', extra=dict(continued=True))
     callit([make_cmd] + make_opts, opt.verbose, True, node_src_dir, env)
     logger.info('.', extra=dict(continued=True))
-    callit([make_cmd + ' install'], opt.verbose, True, node_src_dir, env)
+    callit([' install' + make_cmd], opt.verbose, True, node_src_dir, env)
 
 
 def get_binary_prefix():
