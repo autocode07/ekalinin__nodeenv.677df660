@@ -531,12 +531,8 @@ def build_node_from_src(env_dir, src_dir, node_src_dir, opt):
     conf_cmd = []
     conf_cmd.append('./configure')
     conf_cmd.append('--prefix=%s' % pipes.quote(env_dir))
-    if opt.without_ssl:
-        conf_cmd.append('--without-ssl')
     if opt.debug:
         conf_cmd.append('--debug')
-    if opt.profile:
-        conf_cmd.append('--profile')
 
     make_cmd = opt.make_path
 
