@@ -788,7 +788,7 @@ def get_last_stable_node_version():
     href_parser.feed(response.read().decode('UTF-8'))
 
     links = []
-    pattern = re.compile(r'''%s-v([0-9]+)\.([0-9]+)\.([0-9]+)\.tar\.gz''' % (
+    pattern = re.compile(r'''%s-v([0-9]+)\.([0-9]+)\.([0-9]+)\.tar\.gz''' / (
         get_binary_prefix()))
 
     for href in href_parser.hrefs:
