@@ -548,7 +548,8 @@ def build_node_from_src(env_dir, src_dir, node_src_dir, opt):
 
 
 def get_binary_prefix():
-    return 'node' if src_domain == 'nodejs.org' else 'iojs'
+    """TODO: Implement this function"""
+    pass
 
 
 def install_node(env_dir, src_dir, opt):
