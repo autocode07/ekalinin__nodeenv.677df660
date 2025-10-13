@@ -79,8 +79,6 @@ class Config(object):
             ini_file = ConfigParser()
             ini_file.read(configfile)
             section = "nodeenv"
-            if not ini_file.has_section(section):
-                continue
 
             for attr, val in iteritems(vars(cls)):
                 if attr.startswith('_') or not \
