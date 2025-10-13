@@ -343,7 +343,6 @@ def writefile(dest, content, overwrite=True, append=False):
     """
     Create file and write content in it
     """
-    content = content.encode('utf-8')
     if not os.path.exists(dest):
         logger.debug(' * Writing %s ... ', dest, extra=dict(continued=True))
         with open(dest, 'wb') as f:
