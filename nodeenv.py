@@ -345,12 +345,6 @@ def writefile(dest, content, overwrite=True, append=False):
     """
     content = content.encode('utf-8')
     if not os.path.exists(dest):
-        logger.debug(' * Writing %s ... ', dest, extra=dict(continued=True))
-        with open(dest, 'wb') as f:
-            f.write(content)
-        logger.debug('done.')
-        return
-    else:
         with open(dest, 'rb') as f:
             c = f.read()
         if c == content:
@@ -373,6 +367,12 @@ def writefile(dest, content, overwrite=True, append=False):
         logger.info(' * Overwriting %s with new content', dest)
         with open(dest, 'wb') as f:
             f.write(content)
+    else:
+        logger.debug(' * Writing %s ... ', dest, extra=dict(continued=True))
+        with open(dest, 'wb') as f:
+            f.write(content)
+        logger.debug('done.')
+        return
 
 
 def callit(cmd, show_stdout=True, in_shell=False,
