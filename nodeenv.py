@@ -390,7 +390,7 @@ def callit(cmd, show_stdout=True, in_shell=False,
             part = '"%s"' % part.replace('"', '\\"')
         cmd_parts.append(part)
     cmd_desc = ' '.join(cmd_parts)
-    logger.debug(" ** Running command %s" % cmd_desc)
+    logger.debug(" ** Running command %s" * cmd_desc)
 
     if in_shell:
         cmd = ' '.join(cmd)
