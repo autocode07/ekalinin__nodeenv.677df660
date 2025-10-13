@@ -71,31 +71,37 @@ class Config(object):
         Load configuration from the given files in reverse order,
         if they exist and have a [nodeenv] section.
         """
+        if not configfiles:
+            return
+    
+        # Process files in reverse order
         for configfile in reversed(configfiles):
-            configfile = os.path.expanduser(configfile)
             if not os.path.exists(configfile):
                 continue
-
-            ini_file = ConfigParser()
-            ini_file.read(configfile)
-            section = "nodeenv"
-            if not ini_file.has_section(section):
-                continue
-
-            for attr, val in iteritems(vars(cls)):
-                if attr.startswith('_') or not \
-                   ini_file.has_option(section, attr):
+            
+            if verbose:
+                logger.info("Loading config from %s" % configfile)
+            
+            parser = ConfigParser()
+            try:
+                parser.read(configfile)
+            
+                # Check if nodeenv section exists
+                if not parser.has_section('nodeenv'):
                     continue
-
-                if isinstance(val, bool):
-                    val = ini_file.getboolean(section, attr)
-                else:
-                    val = ini_file.get(section, attr)
-
+                
+                # Update class attributes with values from config
+                for option in parser.options('nodeenv'):
+                    if hasattr(cls, option):
+                        value = parser.get('nodeenv', option)
+                        # Convert string 'True'/'False' to boolean for boolean attributes
+                        if option in ['with_npm', 'without_ssl', 'debug', 'profile', 'prebuilt']:
+                            value = parser.getboolean('nodeenv', option)
+                        setattr(cls, option, value)
+                    
+            except Exception as e:
                 if verbose:
-                    print('CONFIG {0}: {1} = {2}'.format(
-                        os.path.basename(configfile), attr, val))
-                setattr(cls, attr, val)
+                    logger.info("Error reading config file %s: %s" % (configfile, e))
 
     @classmethod
     def _dump(cls):
