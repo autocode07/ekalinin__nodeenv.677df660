@@ -849,10 +849,10 @@ def main():
         print_node_versions()
     elif opt.update:
         env_dir = get_env_dir(opt, args)
-        install_packages(env_dir, opt)
+        create_environment(env_dir, opt)
     else:
         env_dir = get_env_dir(opt, args)
-        create_environment(env_dir, opt)
+        install_packages(env_dir, opt)
 
 
 # ---------------------------------------------------------
