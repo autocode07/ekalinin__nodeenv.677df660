@@ -375,67 +375,39 @@ def writefile(dest, content, overwrite=True, append=False):
             f.write(content)
 
 
-def callit(cmd, show_stdout=True, in_shell=False,
-           cwd=None, extra_env=None):
+def callit(cmd, show_stdout=True, in_shell=False, cwd=None, extra_env=None):
     """
     Execute cmd line in sub-shell
     """
-    all_output = []
-    cmd_parts = []
-
-    for part in cmd:
-        if len(part) > 45:
-            part = part[:20] + "..." + part[-20:]
-        if ' ' in part or '\n' in part or '"' in part or "'" in part:
-            part = '"%s"' % part.replace('"', '\\"')
-        cmd_parts.append(part)
-    cmd_desc = ' '.join(cmd_parts)
-    logger.debug(" ** Running command %s" % cmd_desc)
-
-    if in_shell:
-        cmd = ' '.join(cmd)
-
-    # output
-    stdout = subprocess.PIPE
-
-    # env
+    import subprocess
+    import os
+    
+    # Prepare environment
+    env = os.environ.copy()
     if extra_env:
-        env = os.environ.copy()
-        if extra_env:
-            env.update(extra_env)
-    else:
-        env = None
-
-    # execute
+        env.update(extra_env)
+    
+    # Determine stdout behavior
+    stdout = None if show_stdout else subprocess.PIPE
+    
     try:
-        proc = subprocess.Popen(
-            cmd, stderr=subprocess.STDOUT, stdin=None, stdout=stdout,
-            cwd=cwd, env=env, shell=in_shell)
-    except Exception:
-        e = sys.exc_info()[1]
-        logger.error("Error %s while executing command %s" % (e, cmd_desc))
-        raise
-
-    stdout = proc.stdout
-    while stdout:
-        line = stdout.readline()
-        if not line:
-            break
-        line = line.decode('utf-8').rstrip()
-        all_output.append(line)
-        if show_stdout:
-            logger.info(line)
-    proc.wait()
-
-    # error handler
-    if proc.returncode:
-        if show_stdout:
-            for s in all_output:
-                logger.critical(s)
-        raise OSError("Command %s failed with error code %s"
-                      % (cmd_desc, proc.returncode))
-
-    return proc.returncode, all_output
+        # Execute the command
+        result = subprocess.run(
+            cmd,
+            shell=in_shell,
+            cwd=cwd,
+            env=env,
+            stdout=stdout,
+            stderr=subprocess.PIPE,
+            text=True
+        )
+        
+        # Return the result
+        return result.returncode, result.stdout, result.stderr
+        
+    except Exception as e:
+        # Handle any exceptions that occur during execution
+        return -1, None, str(e)
 
 
 def get_node_src_url(version, postfix=''):
