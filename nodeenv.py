@@ -430,8 +430,7 @@ def callit(cmd, show_stdout=True, in_shell=False,
     # error handler
     if proc.returncode:
         if show_stdout:
-            for s in all_output:
-                logger.critical(s)
+            pass
         raise OSError("Command %s failed with error code %s"
                       % (cmd_desc, proc.returncode))
 
