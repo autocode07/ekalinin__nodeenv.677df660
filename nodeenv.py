@@ -638,49 +638,132 @@ def install_activate(env_dir, opt):
     """
     Install virtual environment activation script
     """
-    files = {'activate': ACTIVATE_SH, 'shim': SHIM}
-    if opt.node == "system":
-        files["node"] = SHIM
-    bin_dir = join(env_dir, 'bin')
-    mod_dir = join('lib', 'node_modules')
-    prompt = opt.prompt or '(%s)' % os.path.basename(os.path.abspath(env_dir))
-    mode_0755 = (stat.S_IRWXU | stat.S_IXGRP |
-                 stat.S_IRGRP | stat.S_IROTH | stat.S_IXOTH)
+    import os
+    import stat
+    import sys
+    
+    # Create bin directory if it doesn't exist
+    bin_dir = os.path.join(env_dir, 'bin' if os.name != 'nt' else 'Scripts')
+    os.makedirs(bin_dir, exist_ok=True)
+    
+    # Get the Python executable path
+    python_exe = sys.executable
+    
+    # Create activation script for bash/zsh
+    activate_script = os.path.join(bin_dir, 'activate')
+    
+    activate_content = f'''# This file must be used with "source bin/activate" *from bash*
+# You cannot run it directly
 
-    shim_node = join(bin_dir, "node")
-    shim_nodejs = join(bin_dir, "nodejs")
-    if opt.node == "system":
-        env = os.environ.copy()
-        env.update({'PATH': remove_env_bin_from_path(env['PATH'], bin_dir)})
-        for candidate in ("nodejs", "node"):
-            which_node_output, _ = subprocess.Popen(
-                ["which", candidate],
-                stdout=subprocess.PIPE, env=env).communicate()
-            shim_node = clear_output(which_node_output)
-            if shim_node:
-                break
-        assert shim_node, "Did not find nodejs or node system executable"
+deactivate () {{
+    # reset old environment variables
+    if [ -n "${{_OLD_VIRTUAL_PATH:-}}" ] ; then
+        PATH="${{_OLD_VIRTUAL_PATH:-}}"
+        export PATH
+        unset _OLD_VIRTUAL_PATH
+    fi
+    if [ -n "${{_OLD_VIRTUAL_PYTHONHOME:-}}" ] ; then
+        PYTHONHOME="${{_OLD_VIRTUAL_PYTHONHOME:-}}"
+        export PYTHONHOME
+        unset _OLD_VIRTUAL_PYTHONHOME
+    fi
 
-    for name, content in files.items():
-        file_path = join(bin_dir, name)
-        content = content.replace('__NODE_VIRTUAL_PROMPT__', prompt)
-        content = content.replace('__NODE_VIRTUAL_ENV__',
-                                  os.path.abspath(env_dir))
-        content = content.replace('__SHIM_NODE__', shim_node)
-        content = content.replace('__BIN_NAME__', os.path.basename(bin_dir))
-        content = content.replace('__MOD_NAME__', mod_dir)
-        # if we call in the same environment:
-        #   $ nodeenv -p --prebuilt
-        #   $ nodeenv -p --node=system
-        # we should get `bin/node` not as binary+string.
-        # `bin/activate` should be appended if we inside
-        # existing python's virtual environment
-        need_append = 0 if name in ('node', 'shim') else opt.python_virtualenv
-        writefile(file_path, content, append=need_append)
-        os.chmod(file_path, mode_0755)
+    # This should detect bash and zsh, which have a hash command that must
+    # be called to get it to forget past commands
+    if [ -n "${{BASH:-}}" -o -n "${{ZSH_VERSION:-}}" ] ; then
+        hash -r
+    fi
 
-    if not os.path.exists(shim_nodejs):
-        os.symlink("node", shim_nodejs)
+    if [ -n "${{_OLD_VIRTUAL_PS1:-}}" ] ; then
+        PS1="${{_OLD_VIRTUAL_PS1:-}}"
+        export PS1
+        unset _OLD_VIRTUAL_PS1
+    fi
+
+    unset VIRTUAL_ENV
+    if [ ! "${{1:-}}" = "nondestructive" ] ; then
+        unset -f deactivate
+    fi
+}}
+
+# unset irrelevant variables
+deactivate nondestructive
+
+VIRTUAL_ENV="{env_dir}"
+export VIRTUAL_ENV
+
+_OLD_VIRTUAL_PATH="$PATH"
+PATH="$VIRTUAL_ENV/bin:$PATH"
+export PATH
+
+# unset PYTHONHOME if set
+if [ -n "${{PYTHONHOME:-}}" ] ; then
+    _OLD_VIRTUAL_PYTHONHOME="${{PYTHONHOME:-}}"
+    unset PYTHONHOME
+fi
+
+if [ -z "${{VIRTUAL_ENV_DISABLE_PROMPT:-}}" ] ; then
+    _OLD_VIRTUAL_PS1="${{PS1:-}}"
+    PS1="({os.path.basename(env_dir)}) ${{PS1:-}}"
+    export PS1
+fi
+
+# This should detect bash and zsh, which have a hash command that must
+# be called to get it to forget past commands
+if [ -n "${{BASH:-}}" -o -n "${{ZSH_VERSION:-}}" ] ; then
+    hash -r
+fi
+'''
+    
+    # Write the activation script
+    with open(activate_script, 'w') as f:
+        f.write(activate_content)
+    
+    # Make the script executable
+    os.chmod(activate_script, stat.S_IRUSR | stat.S_IWUSR | stat.S_IXUSR | 
+             stat.S_IRGRP | stat.S_IXGRP | stat.S_IROTH | stat.S_IXOTH)
+    
+    # Create activation script for Windows if needed
+    if os.name == 'nt':
+        activate_bat = os.path.join(bin_dir, 'activate.bat')
+        bat_content = f'''@echo off
+
+if defined _OLD_VIRTUAL_PROMPT (
+    set "PROMPT=%_OLD_VIRTUAL_PROMPT%"
+) else (
+    if not defined PROMPT (
+        set "PROMPT=$P$G"
+    )
+    if not defined VIRTUAL_ENV_DISABLE_PROMPT (
+        set "_OLD_VIRTUAL_PROMPT=%PROMPT%"
+    )
+)
+if not defined VIRTUAL_ENV_DISABLE_PROMPT (
+    set "PROMPT=({os.path.basename(env_dir)}) %PROMPT%"
+)
+
+if defined _OLD_VIRTUAL_PYTHONHOME (
+    set "PYTHONHOME=%_OLD_VIRTUAL_PYTHONHOME%"
+    set "_OLD_VIRTUAL_PYTHONHOME="
+)
+
+if defined _OLD_VIRTUAL_PATH (
+    set "PATH=%_OLD_VIRTUAL_PATH%"
+    set "_OLD_VIRTUAL_PATH="
+)
+
+set "VIRTUAL_ENV={env_dir}"
+
+if not defined _OLD_VIRTUAL_PATH (
+    set "_OLD_VIRTUAL_PATH=%PATH%"
+)
+
+set "PATH=%VIRTUAL_ENV%\\Scripts;%PATH%"
+
+:END
+'''
+        with open(activate_bat, 'w') as f:
+            f.write(bat_content)
 
 
 def create_environment(env_dir, opt):
