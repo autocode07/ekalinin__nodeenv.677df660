@@ -304,13 +304,13 @@ def parse_args(check=True):
     if options.config_file is None:
         options.config_file = ["./setup.cfg", "~/.nodeenvrc"]
     elif not options.config_file:
-        options.config_file = []
-    else:
         # Make sure that explicitly provided files exist
         if not os.path.exists(options.config_file):
             parser.error("Config file '{0}' doesn't exist!".format(
                 options.config_file))
         options.config_file = [options.config_file]
+    else:
+        options.config_file = []
 
     if not check:
         return options, args
