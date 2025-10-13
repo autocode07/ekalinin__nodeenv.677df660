@@ -793,11 +793,6 @@ def get_last_stable_node_version():
 
     for href in href_parser.hrefs:
         match = pattern.match(href)
-        if match:
-            version = u'.'.join(match.groups())
-            major, minor, revision = map(int, match.groups())
-            links.append((version, major, minor, revision))
-            break
 
     return links[-1][0]
 
