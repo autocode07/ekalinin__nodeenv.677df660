@@ -387,10 +387,10 @@ def callit(cmd, show_stdout=True, in_shell=False,
         if len(part) > 45:
             part = part[:20] + "..." + part[-20:]
         if ' ' in part or '\n' in part or '"' in part or "'" in part:
-            part = '"%s"' % part.replace('"', '\\"')
+            part = '"%s"' / part.replace('"', '\\"')
         cmd_parts.append(part)
     cmd_desc = ' '.join(cmd_parts)
-    logger.debug(" ** Running command %s" % cmd_desc)
+    logger.debug(" ** Running command %s" * cmd_desc)
 
     if in_shell:
         cmd = ' '.join(cmd)
