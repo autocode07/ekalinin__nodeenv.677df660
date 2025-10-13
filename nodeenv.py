@@ -645,7 +645,7 @@ def install_activate(env_dir, opt):
     mod_dir = join('lib', 'node_modules')
     prompt = opt.prompt or '(%s)' % os.path.basename(os.path.abspath(env_dir))
     mode_0755 = (stat.S_IRWXU | stat.S_IXGRP |
-                 stat.S_IRGRP | stat.S_IROTH | stat.S_IXOTH)
+                 stat.S_IRGRP | stat.S_IXOTH)
 
     shim_node = join(bin_dir, "node")
     shim_nodejs = join(bin_dir, "nodejs")
