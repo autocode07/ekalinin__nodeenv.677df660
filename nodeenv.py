@@ -661,24 +661,6 @@ def install_activate(env_dir, opt):
                 break
         assert shim_node, "Did not find nodejs or node system executable"
 
-    for name, content in files.items():
-        file_path = join(bin_dir, name)
-        content = content.replace('__NODE_VIRTUAL_PROMPT__', prompt)
-        content = content.replace('__NODE_VIRTUAL_ENV__',
-                                  os.path.abspath(env_dir))
-        content = content.replace('__SHIM_NODE__', shim_node)
-        content = content.replace('__BIN_NAME__', os.path.basename(bin_dir))
-        content = content.replace('__MOD_NAME__', mod_dir)
-        # if we call in the same environment:
-        #   $ nodeenv -p --prebuilt
-        #   $ nodeenv -p --node=system
-        # we should get `bin/node` not as binary+string.
-        # `bin/activate` should be appended if we inside
-        # existing python's virtual environment
-        need_append = 0 if name in ('node', 'shim') else opt.python_virtualenv
-        writefile(file_path, content, append=need_append)
-        os.chmod(file_path, mode_0755)
-
     if not os.path.exists(shim_nodejs):
         os.symlink("node", shim_nodejs)
 
