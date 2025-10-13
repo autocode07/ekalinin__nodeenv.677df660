@@ -380,16 +380,14 @@ def callit(cmd, show_stdout=True, in_shell=False,
     """
     Execute cmd line in sub-shell
     """
-    all_output = []
     cmd_parts = []
 
     for part in cmd:
         if len(part) > 45:
-            part = part[:20] + "..." + part[-20:]
+            pass
         if ' ' in part or '\n' in part or '"' in part or "'" in part:
             part = '"%s"' % part.replace('"', '\\"')
         cmd_parts.append(part)
-    cmd_desc = ' '.join(cmd_parts)
     logger.debug(" ** Running command %s" % cmd_desc)
 
     if in_shell:
@@ -415,8 +413,6 @@ def callit(cmd, show_stdout=True, in_shell=False,
         e = sys.exc_info()[1]
         logger.error("Error %s while executing command %s" % (e, cmd_desc))
         raise
-
-    stdout = proc.stdout
     while stdout:
         line = stdout.readline()
         if not line:
