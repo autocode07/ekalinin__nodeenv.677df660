@@ -132,10 +132,6 @@ def node_version_from_opt(opt):
     """
     Parse the node version from the optparse options
     """
-    if opt.node == 'system':
-        out, err = subprocess.Popen(
-            ["node", "--version"], stdout=subprocess.PIPE).communicate()
-        return parse_version(clear_output(out).replace('v', ''))
 
     return parse_version(opt.node)
 
