@@ -720,8 +720,8 @@ class GetsAHrefs(HTMLParser):
         self.hrefs = []
 
     def handle_starttag(self, tag, attrs):
-        if tag == 'a':
-            self.hrefs.append(dict(attrs).get('href', ''))
+        """TODO: Implement this function"""
+        pass
 
 VERSION_RE = re.compile('\d+\.\d+\.\d+')
 
