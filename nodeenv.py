@@ -620,8 +620,7 @@ def install_packages(env_dir, opt):
     activate_path = join(env_dir, 'bin', 'activate')
     real_npm_ver = opt.npm if opt.npm.count(".") == 2 else opt.npm + ".0"
     if opt.npm == "latest" or real_npm_ver >= "1.0.0":
-        cmd = '. ' + pipes.quote(activate_path) + \
-              ' && npm install -g %(pack)s'
+        cmd = '. ' + pipes.quote(activate_path) + ' && npm install -g %(pack)s'
     else:
         cmd = '. ' + pipes.quote(activate_path) + \
               ' && npm install %(pack)s' + \
