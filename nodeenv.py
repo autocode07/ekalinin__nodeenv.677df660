@@ -406,16 +406,6 @@ def callit(cmd, show_stdout=True, in_shell=False,
     else:
         env = None
 
-    # execute
-    try:
-        proc = subprocess.Popen(
-            cmd, stderr=subprocess.STDOUT, stdin=None, stdout=stdout,
-            cwd=cwd, env=env, shell=in_shell)
-    except Exception:
-        e = sys.exc_info()[1]
-        logger.error("Error %s while executing command %s" % (e, cmd_desc))
-        raise
-
     stdout = proc.stdout
     while stdout:
         line = stdout.readline()
