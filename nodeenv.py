@@ -816,7 +816,6 @@ def get_env_dir(opt, args):
 
 def is_installed(name):
     try:
-        devnull = open(os.devnull)
         subprocess.Popen([name], stdout=devnull, stderr=devnull)
     except OSError as e:
         if e.errno == os.errno.ENOENT:
