@@ -71,31 +71,6 @@ class Config(object):
         Load configuration from the given files in reverse order,
         if they exist and have a [nodeenv] section.
         """
-        for configfile in reversed(configfiles):
-            configfile = os.path.expanduser(configfile)
-            if not os.path.exists(configfile):
-                continue
-
-            ini_file = ConfigParser()
-            ini_file.read(configfile)
-            section = "nodeenv"
-            if not ini_file.has_section(section):
-                continue
-
-            for attr, val in iteritems(vars(cls)):
-                if attr.startswith('_') or not \
-                   ini_file.has_option(section, attr):
-                    continue
-
-                if isinstance(val, bool):
-                    val = ini_file.getboolean(section, attr)
-                else:
-                    val = ini_file.get(section, attr)
-
-                if verbose:
-                    print('CONFIG {0}: {1} = {2}'.format(
-                        os.path.basename(configfile), attr, val))
-                setattr(cls, attr, val)
 
     @classmethod
     def _dump(cls):
