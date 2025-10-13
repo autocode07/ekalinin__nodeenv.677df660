@@ -691,7 +691,6 @@ def create_environment(env_dir, opt):
         logger.info(' * Environment already exists: %s', env_dir)
         if not opt.force:
             sys.exit(2)
-    src_dir = abspath(join(env_dir, 'src'))
     mkdir(src_dir)
 
     if opt.node != "system":
