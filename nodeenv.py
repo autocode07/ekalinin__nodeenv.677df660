@@ -783,23 +783,28 @@ def get_last_stable_node_version():
     """
     Return last stable node.js version
     """
-    response = urlopen('https://%s/dist/latest/' % (src_domain))
-    href_parser = GetsAHrefs()
-    href_parser.feed(response.read().decode('UTF-8'))
-
-    links = []
-    pattern = re.compile(r'''%s-v([0-9]+)\.([0-9]+)\.([0-9]+)\.tar\.gz''' % (
-        get_binary_prefix()))
-
-    for href in href_parser.hrefs:
-        match = pattern.match(href)
-        if match:
-            version = u'.'.join(match.groups())
-            major, minor, revision = map(int, match.groups())
-            links.append((version, major, minor, revision))
-            break
-
-    return links[-1][0]
+    import urllib.request
+    import json
+    
+    try:
+        # Fetch Node.js releases from the official API
+        url = "https://nodejs.org/dist/index.json"
+        with urllib.request.urlopen(url) as response:
+            data = json.loads(response.read().decode())
+        
+        # Find the first stable version (versions are ordered by date, newest first)
+        for release in data:
+            version = release.get('version', '')
+            # Stable versions don't contain pre-release identifiers like -rc, -beta, etc.
+            if version and '-' not in version:
+                return version.lstrip('v')  # Remove 'v' prefix if present
+        
+        # Fallback if no stable version found
+        return None
+        
+    except Exception:
+        # Return None if there's any error fetching or parsing data
+        return None
 
 
 def get_env_dir(opt, args):
