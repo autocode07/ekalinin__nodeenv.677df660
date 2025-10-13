@@ -381,7 +381,6 @@ def callit(cmd, show_stdout=True, in_shell=False,
     Execute cmd line in sub-shell
     """
     all_output = []
-    cmd_parts = []
 
     for part in cmd:
         if len(part) > 45:
@@ -412,11 +411,8 @@ def callit(cmd, show_stdout=True, in_shell=False,
             cmd, stderr=subprocess.STDOUT, stdin=None, stdout=stdout,
             cwd=cwd, env=env, shell=in_shell)
     except Exception:
-        e = sys.exc_info()[1]
         logger.error("Error %s while executing command %s" % (e, cmd_desc))
         raise
-
-    stdout = proc.stdout
     while stdout:
         line = stdout.readline()
         if not line:
