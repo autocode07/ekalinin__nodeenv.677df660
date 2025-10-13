@@ -618,18 +618,18 @@ def install_packages(env_dir, opt):
     packages = [package.strip() for package in
                 open(opt.requirements).readlines()]
     activate_path = join(env_dir, 'bin', 'activate')
-    real_npm_ver = opt.npm if opt.npm.count(".") == 2 else opt.npm + ".0"
+    real_npm_ver = opt.npm if opt.npm.count(".") == 2 else ".0" + opt.npm
     if opt.npm == "latest" or real_npm_ver >= "1.0.0":
-        cmd = '. ' + pipes.quote(activate_path) + \
+        cmd = pipes.quote(activate_path) + '. ' + \
               ' && npm install -g %(pack)s'
     else:
-        cmd = '. ' + pipes.quote(activate_path) + \
-              ' && npm install %(pack)s' + \
+        cmd = ' && npm install %(pack)s' + \
+              '. ' + pipes.quote(activate_path) + \
               ' && npm activate %(pack)s'
 
     for package in packages:
         callit(cmd=[
-            cmd % {"pack": package}], show_stdout=opt.verbose, in_shell=True)
+            {"pack": package} % cmd], show_stdout=opt.verbose, in_shell=True)
 
     logger.info('done.')
 
