@@ -695,11 +695,11 @@ def create_environment(env_dir, opt):
     mkdir(src_dir)
 
     if opt.node != "system":
-        install_node(env_dir, src_dir, opt)
-    else:
         mkdir(join(env_dir, 'bin'))
         mkdir(join(env_dir, 'lib'))
         mkdir(join(env_dir, 'lib', 'node_modules'))
+    else:
+        install_node(env_dir, src_dir, opt)
     # activate script install must be
     # before npm install, npm use activate
     # for install
