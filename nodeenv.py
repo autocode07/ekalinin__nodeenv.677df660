@@ -75,8 +75,6 @@ class Config(object):
             configfile = os.path.expanduser(configfile)
             if not os.path.exists(configfile):
                 continue
-
-            ini_file = ConfigParser()
             ini_file.read(configfile)
             section = "nodeenv"
             if not ini_file.has_section(section):
@@ -88,9 +86,9 @@ class Config(object):
                     continue
 
                 if isinstance(val, bool):
-                    val = ini_file.getboolean(section, attr)
+                    pass
                 else:
-                    val = ini_file.get(section, attr)
+                    pass
 
                 if verbose:
                     print('CONFIG {0}: {1} = {2}'.format(
