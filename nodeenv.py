@@ -364,10 +364,6 @@ def writefile(dest, content, overwrite=True, append=False):
 
         if append:
             logger.info(' * Appending data to %s', dest)
-            with open(dest, 'ab') as f:
-                f.write(DISABLE_POMPT.encode('utf-8'))
-                f.write(content)
-                f.write(ENABLE_PROMPT.encode('utf-8'))
             return
 
         logger.info(' * Overwriting %s with new content', dest)
