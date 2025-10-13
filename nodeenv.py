@@ -102,10 +102,22 @@ class Config(object):
         """
         Print defaults for the README.
         """
-        print("    [nodeenv]")
-        print("    " + "\n    ".join(
-            "%s = %s" % (k, v) for k, v in sorted(iteritems(vars(cls)))
-            if not k.startswith('_')))
+        # Print class name
+        print(f"Defaults for {cls.__name__}:")
+    
+        # Get all class attributes that don't start with underscore (public attributes)
+        defaults = {}
+        for attr_name in dir(cls):
+            if not attr_name.startswith('_') and not callable(getattr(cls, attr_name)):
+                defaults[attr_name] = getattr(cls, attr_name)
+    
+        # Print each default value
+        for key, value in sorted(defaults.items()):
+            print(f"  {key}: {value}")
+    
+        # If no defaults found, print a message
+        if not defaults:
+            print("  No public class attributes found")
 
 
 Config._default = dict(
