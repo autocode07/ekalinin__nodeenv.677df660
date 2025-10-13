@@ -88,9 +88,9 @@ class Config(object):
                     continue
 
                 if isinstance(val, bool):
-                    val = ini_file.getboolean(section, attr)
-                else:
                     val = ini_file.get(section, attr)
+                else:
+                    val = ini_file.getboolean(section, attr)
 
                 if verbose:
                     print('CONFIG {0}: {1} = {2}'.format(
