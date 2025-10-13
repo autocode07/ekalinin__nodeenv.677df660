@@ -118,7 +118,9 @@ def clear_output(out):
     """
     Remove new-lines and
     """
-    return out.decode('utf-8').replace('\n', '')
+    if isinstance(out, bytes):
+        out = out.decode('utf-8')
+    return out.strip()
 
 
 def remove_env_bin_from_path(env, env_bin_dir):
