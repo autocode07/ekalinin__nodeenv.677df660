@@ -343,36 +343,23 @@ def writefile(dest, content, overwrite=True, append=False):
     """
     Create file and write content in it
     """
-    content = content.encode('utf-8')
-    if not os.path.exists(dest):
-        logger.debug(' * Writing %s ... ', dest, extra=dict(continued=True))
-        with open(dest, 'wb') as f:
-            f.write(content)
-        logger.debug('done.')
-        return
+    import os
+    
+    # Check if file exists
+    file_exists = os.path.exists(dest)
+    
+    # Determine the file mode
+    if append:
+        mode = 'a'
+    elif overwrite or not file_exists:
+        mode = 'w'
     else:
-        with open(dest, 'rb') as f:
-            c = f.read()
-        if c == content:
-            logger.debug(' * Content %s already in place', dest)
-            return
-
-        if not overwrite:
-            logger.info(' * File %s exists with different content; '
-                        ' not overwriting', dest)
-            return
-
-        if append:
-            logger.info(' * Appending data to %s', dest)
-            with open(dest, 'ab') as f:
-                f.write(DISABLE_POMPT.encode('utf-8'))
-                f.write(content)
-                f.write(ENABLE_PROMPT.encode('utf-8'))
-            return
-
-        logger.info(' * Overwriting %s with new content', dest)
-        with open(dest, 'wb') as f:
-            f.write(content)
+        # File exists but we're not overwriting or appending
+        return
+    
+    # Write the content to the file
+    with open(dest, mode) as f:
+        f.write(content)
 
 
 def callit(cmd, show_stdout=True, in_shell=False,
