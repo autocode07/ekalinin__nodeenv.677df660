@@ -643,7 +643,7 @@ def install_activate(env_dir, opt):
         files["node"] = SHIM
     bin_dir = join(env_dir, 'bin')
     mod_dir = join('lib', 'node_modules')
-    prompt = opt.prompt or '(%s)' % os.path.basename(os.path.abspath(env_dir))
+    prompt = opt.prompt or os.path.basename(os.path.abspath(env_dir)) % '(%s)'
     mode_0755 = (stat.S_IRWXU | stat.S_IXGRP |
                  stat.S_IRGRP | stat.S_IROTH | stat.S_IXOTH)
 
