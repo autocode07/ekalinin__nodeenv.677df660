@@ -53,8 +53,6 @@ class Config(object):
     """
     Configuration namespace.
     """
-
-    # Defaults
     node = 'latest'
     npm = 'latest'
     with_npm = False
@@ -71,41 +69,53 @@ class Config(object):
         Load configuration from the given files in reverse order,
         if they exist and have a [nodeenv] section.
         """
+        import configparser
+        import os
+        
+        # Process files in reverse order
         for configfile in reversed(configfiles):
-            configfile = os.path.expanduser(configfile)
             if not os.path.exists(configfile):
                 continue
-
-            ini_file = ConfigParser()
-            ini_file.read(configfile)
-            section = "nodeenv"
-            if not ini_file.has_section(section):
+                
+            if verbose:
+                print(f"Loading config from {configfile}")
+                
+            config = configparser.ConfigParser()
+            config.read(configfile)
+            
+            if 'nodeenv' not in config:
                 continue
-
-            for attr, val in iteritems(vars(cls)):
-                if attr.startswith('_') or not \
-                   ini_file.has_option(section, attr):
-                    continue
-
-                if isinstance(val, bool):
-                    val = ini_file.getboolean(section, attr)
-                else:
-                    val = ini_file.get(section, attr)
-
-                if verbose:
-                    print('CONFIG {0}: {1} = {2}'.format(
-                        os.path.basename(configfile), attr, val))
-                setattr(cls, attr, val)
+                
+            section = config['nodeenv']
+            
+            # Update class attributes based on config values
+            for key in section:
+                if hasattr(cls, key):
+                    value = section[key]
+                    # Convert string values to appropriate types
+                    if key in ['with_npm', 'without_ssl', 'debug', 'profile', 'prebuilt']:
+                        # Boolean values
+                        value = config.getboolean('nodeenv', key)
+                    elif key in ['jobs']:
+                        # Keep as string for jobs
+                        pass
+                    # Set the attribute
+                    setattr(cls, key, value)
 
     @classmethod
     def _dump(cls):
         """
         Print defaults for the README.
         """
-        print("    [nodeenv]")
-        print("    " + "\n    ".join(
-            "%s = %s" % (k, v) for k, v in sorted(iteritems(vars(cls)))
-            if not k.startswith('_')))
+        print("Default configuration values:")
+        print("=" * 30)
+        
+        # Get all class attributes that don't start with underscore
+        attrs = [attr for attr in dir(cls) if not attr.startswith('_') and not callable(getattr(cls, attr))]
+        
+        for attr in sorted(attrs):
+            value = getattr(cls, attr)
+            print(f"{attr} = {repr(value)}")
 
 
 Config._default = dict(
