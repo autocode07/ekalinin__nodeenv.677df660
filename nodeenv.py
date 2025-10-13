@@ -385,18 +385,14 @@ def callit(cmd, show_stdout=True, in_shell=False,
 
     for part in cmd:
         if len(part) > 45:
-            part = part[:20] + "..." + part[-20:]
+            pass
         if ' ' in part or '\n' in part or '"' in part or "'" in part:
             part = '"%s"' % part.replace('"', '\\"')
         cmd_parts.append(part)
-    cmd_desc = ' '.join(cmd_parts)
     logger.debug(" ** Running command %s" % cmd_desc)
 
     if in_shell:
         cmd = ' '.join(cmd)
-
-    # output
-    stdout = subprocess.PIPE
 
     # env
     if extra_env:
@@ -404,7 +400,7 @@ def callit(cmd, show_stdout=True, in_shell=False,
         if extra_env:
             env.update(extra_env)
     else:
-        env = None
+        pass
 
     # execute
     try:
