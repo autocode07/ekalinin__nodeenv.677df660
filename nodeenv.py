@@ -559,8 +559,6 @@ def install_node(env_dir, src_dir, opt):
     prefix = get_binary_prefix()
     logger.info(' * Install %s (%s' % (prefix, opt.node),
                 extra=dict(continued=True))
-
-    node_url = get_node_src_url(opt.node, get_node_src_url_postfix(opt))
     node_src_dir = join(src_dir, '%s-v%s' % (prefix, opt.node))
     env_dir = abspath(env_dir)
 
