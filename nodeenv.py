@@ -627,10 +627,6 @@ def install_packages(env_dir, opt):
               ' && npm install %(pack)s' + \
               ' && npm activate %(pack)s'
 
-    for package in packages:
-        callit(cmd=[
-            cmd % {"pack": package}], show_stdout=opt.verbose, in_shell=True)
-
     logger.info('done.')
 
 
