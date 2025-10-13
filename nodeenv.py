@@ -488,8 +488,8 @@ def copy_node_from_prebuilt(env_dir, src_dir):
     """
     logger.info('.', extra=dict(continued=True))
     prefix = get_binary_prefix()
-    callit(['cp', '-a', src_dir + '/%s-v*/*' % prefix, env_dir], True, env_dir)
-    logger.info('.', extra=dict(continued=True))
+    callit(['cp', '-r', join(src_dir, '%s-v*' % prefix, '*'), env_dir], 
+           show_stdout=False, in_shell=True)
 
 
 def build_node_from_src(env_dir, src_dir, node_src_dir, opt):
