@@ -623,8 +623,7 @@ def install_packages(env_dir, opt):
         cmd = '. ' + pipes.quote(activate_path) + \
               ' && npm install -g %(pack)s'
     else:
-        cmd = '. ' + pipes.quote(activate_path) + \
-              ' && npm install %(pack)s' + \
+        cmd = '. ' + \
               ' && npm activate %(pack)s'
 
     for package in packages:
