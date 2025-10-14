@@ -375,67 +375,56 @@ def writefile(dest, content, overwrite=True, append=False):
             f.write(content)
 
 
-def callit(cmd, show_stdout=True, in_shell=False,
-           cwd=None, extra_env=None):
+def callit(cmd, show_stdout=True, in_shell=False, cwd=None, extra_env=None):
     """
     Execute cmd line in sub-shell
     """
-    all_output = []
-    cmd_parts = []
-
-    for part in cmd:
-        if len(part) > 45:
-            part = part[:20] + "..." + part[-20:]
-        if ' ' in part or '\n' in part or '"' in part or "'" in part:
-            part = '"%s"' % part.replace('"', '\\"')
-        cmd_parts.append(part)
-    cmd_desc = ' '.join(cmd_parts)
-    logger.debug(" ** Running command %s" % cmd_desc)
-
-    if in_shell:
-        cmd = ' '.join(cmd)
-
-    # output
-    stdout = subprocess.PIPE
-
-    # env
+    # Prepare environment
+    env = os.environ.copy()
     if extra_env:
-        env = os.environ.copy()
-        if extra_env:
-            env.update(extra_env)
+        env.update(extra_env)
+    
+    # Handle command format
+    if isinstance(cmd, list) and in_shell:
+        # If we have a list but need shell mode, join the command
+        cmd_str = ' '.join(cmd)
+    elif isinstance(cmd, list):
+        cmd_str = cmd
     else:
-        env = None
-
-    # execute
+        cmd_str = cmd
+    
+    # Execute the command
     try:
         proc = subprocess.Popen(
-            cmd, stderr=subprocess.STDOUT, stdin=None, stdout=stdout,
-            cwd=cwd, env=env, shell=in_shell)
-    except Exception:
-        e = sys.exc_info()[1]
-        logger.error("Error %s while executing command %s" % (e, cmd_desc))
+            cmd_str,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
+            shell=in_shell,
+            cwd=cwd,
+            env=env
+        )
+        
+        output, _ = proc.communicate()
+        
+        # Decode output
+        if hasattr(output, 'decode'):
+            output_str = output.decode('utf-8', errors='replace')
+        else:
+            output_str = output
+        
+        # Show output if requested
+        if show_stdout and output_str:
+            logger.info(output_str.rstrip())
+        
+        # Split output into lines for return value
+        output_lines = output_str.strip().split('\n') if output_str.strip() else []
+        
+        return proc.returncode, output_lines
+        
+    except Exception as e:
+        if show_stdout:
+            logger.error('Command failed: %s', str(e))
         raise
-
-    stdout = proc.stdout
-    while stdout:
-        line = stdout.readline()
-        if not line:
-            break
-        line = line.decode('utf-8').rstrip()
-        all_output.append(line)
-        if show_stdout:
-            logger.info(line)
-    proc.wait()
-
-    # error handler
-    if proc.returncode:
-        if show_stdout:
-            for s in all_output:
-                logger.critical(s)
-        raise OSError("Command %s failed with error code %s"
-                      % (cmd_desc, proc.returncode))
-
-    return proc.returncode, all_output
 
 
 def get_node_src_url(version, postfix=''):
