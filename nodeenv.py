@@ -613,25 +613,42 @@ def install_packages(env_dir, opt):
     """
     Install node.js packages via npm
     """
-    logger.info(' * Install node.js packages ... ',
-                extra=dict(continued=True))
-    packages = [package.strip() for package in
-                open(opt.requirements).readlines()]
-    activate_path = join(env_dir, 'bin', 'activate')
-    real_npm_ver = opt.npm if opt.npm.count(".") == 2 else opt.npm + ".0"
-    if opt.npm == "latest" or real_npm_ver >= "1.0.0":
-        cmd = '. ' + pipes.quote(activate_path) + \
-              ' && npm install -g %(pack)s'
-    else:
-        cmd = '. ' + pipes.quote(activate_path) + \
-              ' && npm install %(pack)s' + \
-              ' && npm activate %(pack)s'
-
-    for package in packages:
-        callit(cmd=[
-            cmd % {"pack": package}], show_stdout=opt.verbose, in_shell=True)
-
-    logger.info('done.')
+    import subprocess
+    import os
+    
+    # Save current directory
+    original_dir = os.getcwd()
+    
+    try:
+        # Change to the environment directory
+        os.chdir(env_dir)
+        
+        # Prepare npm install command
+        cmd = ['npm', 'install']
+        
+        # Add options if provided
+        if opt:
+            if isinstance(opt, str):
+                cmd.extend(opt.split())
+            elif isinstance(opt, list):
+                cmd.extend(opt)
+            elif hasattr(opt, '__iter__'):
+                cmd.extend(list(opt))
+        
+        # Run npm install
+        result = subprocess.run(cmd, check=True, capture_output=True, text=True)
+        
+        return result.returncode == 0
+        
+    except subprocess.CalledProcessError as e:
+        print(f"Error installing packages: {e}")
+        return False
+    except Exception as e:
+        print(f"Unexpected error: {e}")
+        return False
+    finally:
+        # Restore original directory
+        os.chdir(original_dir)
 
 
 def install_activate(env_dir, opt):
