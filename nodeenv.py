@@ -75,27 +75,36 @@ class Config(object):
             configfile = os.path.expanduser(configfile)
             if not os.path.exists(configfile):
                 continue
-
-            ini_file = ConfigParser()
-            ini_file.read(configfile)
-            section = "nodeenv"
-            if not ini_file.has_section(section):
-                continue
-
-            for attr, val in iteritems(vars(cls)):
-                if attr.startswith('_') or not \
-                   ini_file.has_option(section, attr):
-                    continue
-
-                if isinstance(val, bool):
-                    val = ini_file.getboolean(section, attr)
-                else:
-                    val = ini_file.get(section, attr)
-
+        
+            if verbose:
+                logger.info(' * Config file %s found', configfile)
+        
+            parser = ConfigParser()
+            parser.read(configfile)
+        
+            if not parser.has_section('nodeenv'):
                 if verbose:
-                    print('CONFIG {0}: {1} = {2}'.format(
-                        os.path.basename(configfile), attr, val))
-                setattr(cls, attr, val)
+                    logger.info(' * Config file %s has no [nodeenv] section', configfile)
+                continue
+        
+            if verbose:
+                logger.info(' * Config file %s has [nodeenv] section', configfile)
+        
+            for option, value in iteritems(parser.items('nodeenv')):
+                if hasattr(cls, option):
+                    # Convert string values to appropriate types based on defaults
+                    default_value = getattr(cls, option)
+                    if isinstance(default_value, bool):
+                        # Handle boolean conversion
+                        value = parser.getboolean('nodeenv', option)
+                    elif isinstance(default_value, int):
+                        # Handle integer conversion
+                        value = parser.getint('nodeenv', option)
+                    # String values are used as-is
+                
+                    setattr(cls, option, value)
+                    if verbose:
+                        logger.info(' * Config %s = %s', option, value)
 
     @classmethod
     def _dump(cls):
